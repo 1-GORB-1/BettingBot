@@ -1,0 +1,9 @@
+# Core (paper trading works with just these four)
+python-dotenv>=1.0
+httpx>=0.27
+websockets>=12
+
+# Live trading only — official Polymarket CLOB client (EIP-712 signing,
+# order posting). Safe to leave installed in paper mode; it is imported
+# lazily and never touched while DRY_RUN=True.
+py-clob-client>=0.17

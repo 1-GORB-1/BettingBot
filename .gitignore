@@ -1,0 +1,30 @@
+# Secrets — never commit the real environment file
+.env
+*.key
+*.pem
+dashboard_password.txt
+
+# Databases: these hold a real run's trading history
+*.db
+*.db-journal
+*.db-wal
+*.sqlite
+
+# Logs and generated reports
+*.log
+report.html
+dashboard_preview.html
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+.pytest_cache/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

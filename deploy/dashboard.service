@@ -1,0 +1,45 @@
+# systemd unit for the phone dashboard.
+#
+# Deliberately a SEPARATE service from bettingbot.service: the dashboard
+# opens the database read-only and shares nothing else with the trader, so
+# a crash or hang here cannot affect trading.
+#
+# The password lives in /etc/bettingbot-dashboard.env (mode 600), not here,
+# because unit files are world-readable.
+#
+# `bot` / /home/bot are PLACEHOLDERS, matching bettingbot.service.
+# deploy/setup.sh rewrites both to the real account when it installs this.
+# Copying this file to /etc/systemd/system by hand needs the same edit:
+#   sudo sed -i "s#/home/bot#$HOME#g; s#^User=bot#User=$USER#" /etc/systemd/system/dashboard.service
+# It previously hardcoded `ubuntu`, which silently disagreed with
+# bettingbot.service on any host where the account is named otherwise.
+
+[Unit]
+Description=PolyBot phone dashboard
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=bot
+WorkingDirectory=/home/bot/BettingBot
+EnvironmentFile=/etc/bettingbot-dashboard.env
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/home/bot/BettingBot/.venv/bin/python -u /home/bot/BettingBot/dashboard.py
+Restart=always
+RestartSec=10
+
+StandardOutput=journal
+StandardError=journal
+
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=read-only
+ReadWritePaths=/home/bot/BettingBot
+
+# Needs to read the trader's journal to show recent events and errors.
+SupplementaryGroups=systemd-journal
+
+[Install]
+WantedBy=multi-user.target

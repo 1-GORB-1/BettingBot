@@ -1,0 +1,47 @@
+# systemd unit for an unattended paper-trading run.
+#
+# Install (as root, on the server):
+#   sudo cp deploy/bettingbot.service /etc/systemd/system/
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now bettingbot
+#
+# Watch it:   journalctl -u bettingbot -f
+# Stop it:    sudo systemctl stop bettingbot
+#
+# Adjust User= and the paths if you did not follow deploy/setup.sh.
+
+[Unit]
+Description=Polymarket BTC/ETH paper-trading bot
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=300
+StartLimitBurst=10
+
+[Service]
+Type=simple
+User=bot
+WorkingDirectory=/home/bot/BettingBot
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/home/bot/BettingBot/.venv/bin/python -u /home/bot/BettingBot/main.py
+
+# Survive crashes and transient network failures. The bot reconnects its own
+# websocket, so a restart here means something worse happened — restart
+# anyway rather than lose two weeks of data collection.
+Restart=always
+RestartSec=15
+
+# Logs go to the journal, which rotates itself — no log file to fill the
+# disk. Trim later with: journalctl --vacuum-size=200M
+StandardOutput=journal
+StandardError=journal
+
+# Modest hardening. This is a paper run with no private key, but if you ever
+# set DRY_RUN=False these matter a great deal.
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=read-only
+ReadWritePaths=/home/bot/BettingBot
+
+[Install]
+WantedBy=multi-user.target
